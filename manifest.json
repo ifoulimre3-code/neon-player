@@ -1,6 +1,7 @@
 {
   "name": "NEON PLAYER",
   "short_name": "NEON",
+  "id": "./",
   "description": "Your personal neon music player",
   "start_url": "./index.html",
   "display": "standalone",
