@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON PLAYER | Premium</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #30104d, #090611 65%);
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 30px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.logo {
+    color: #d8a4ff;
+    font-size: 25px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    background: #28143b;
+    padding: 12px 20px;
+    border-radius: 12px;
+}
+
+.hero {
+    text-align: center;
+    margin: 75px auto 45px;
+}
+
+.label {
+    color: #d8a4ff;
+    letter-spacing: 4px;
+    font-size: 12px;
+}
+
+.hero h1 {
+    font-size: clamp(30px, 6vw, 55px);
+    margin: 18px 0;
+}
+
+.hero p {
+    color: #b9a9ca;
+}
+
+.plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 350px));
+    justify-content: center;
+    gap: 25px;
+    max-width: 800px;
+    margin: auto;
+}
+
+.card {
+    background: linear-gradient(145deg, #211433, #100b1c);
+    border: 1px solid #51316c;
+    border-radius: 22px;
+    padding: 30px;
+}
+
+.card.premium {
+    border: 2px solid #c084fc;
+    box-shadow: 0 0 30px #a855f744;
+}
+
+.card h2 {
+    margin: 15px 0;
+    font-size: 32px;
+}
+
+.card h2 small {
+    font-size: 13px;
+    color: #a99abf;
+}
+
+.card ul {
+    list-style: none;
+    margin: 25px 0;
+    line-height: 2.5;
+    color: #d7c8e8;
+}
+
+.card button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: #3b2850;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.card.premium button {
+    background: linear-gradient(135deg, #d8a4ff, #9333ea);
+    color: #160820;
+}
+
+footer {
+    text-align: center;
+    color: #82748f;
+    margin-top: 50px;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">NEON PLAYER</div>
+    <a href="index.html">← Back to Music</a>
+</header>
+
+<section class="hero">
+    <span class="label">NEON EXCLUSIVE</span>
+    <h1>Unlock the Full Experience</h1>
+    <p>Take your music experience to another level</p>
+</section>
+
+<section class="plans">
+
+    <div class="card">
+        <h3>FREE</h3>
+        <h2>₦0 <small>/ month</small></h2>
+        <ul>
+            <li>✓ Online music discovery</li>
+            <li>✓ Local music player</li>
+            <li>✓ Basic playlists</li>
+            <li>✕ Premium themes</li>
+        </ul>
+        <button>Current Plan</button>
+    </div>
+
+    <div class="card premium">
+        <h3>NEON PREMIUM</h3>
+        <h2>₦1,500 <small>/ month</small></h2>
+        <ul>
+            <li>✓ Everything in Free</li>
+            <li>✓ Exclusive themes</li>
+            <li>✓ Premium playlists</li>
+            <li>✓ Enhanced music experience</li>
+            <li>✓ Downloads where permitted</li>
+        </ul>
+        <button onclick="alert('Premium payments are coming soon!')">
+            Subscribe Now
+        </button>
+    </div>
+
+</section>
+
+<footer>
+    © 2026 NEON PLAYER. All rights reserved.
+</footer>
+
+</body>
+</html>

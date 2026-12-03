@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON PLAYER | Playlists</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    padding: 30px;
+    background: radial-gradient(circle at top, #30104d, #090611 65%);
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 45px;
+}
+
+.logo {
+    color: #d8a4ff;
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    background: #28143b;
+    padding: 12px 18px;
+    border-radius: 12px;
+}
+
+h1 {
+    color: #e9c8ff;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #aa98c0;
+    margin-bottom: 25px;
+}
+
+.create-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.create-box input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    background: #10091c;
+    color: white;
+    border: 1px solid #7541a5;
+    border-radius: 12px;
+    outline: none;
+    box-shadow: 0 0 12px #a855f744;
+}
+
+button {
+    padding: 13px 20px;
+    border: 1px solid #d8a4ff;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #d8a4ff, #9333ea, #581c87);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #4c1d75, 0 8px 18px #a855f766;
+    transition: 0.25s ease;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 #4c1d75, 0 12px 25px #c084fcaa;
+}
+
+.playlist {
+    background: linear-gradient(145deg, #211433, #100b1c);
+    border: 1px solid #51316c;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.playlist h2 {
+    color: #e9c8ff;
+    margin-bottom: 15px;
+}
+
+.playlist button {
+    margin: 5px 5px 5px 0;
+}
+
+.song {
+    padding: 12px;
+    margin-top: 10px;
+    background: #160e22;
+    border-radius: 10px;
+    color: #d7c8e8;
+}
+
+#status {
+    color: #d8a4ff;
+    margin: 20px 0;
+}
+
+audio {
+    width: 100%;
+    margin-top: 25px;
+}
+
+@media(max-width: 500px) {
+    body {
+        padding: 18px;
+    }
+
+    .create-box {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">NEON PLAYER</div>
+    <a href="index.html">← Back to Music</a>
+</header>
+
+<h1>♫ My Playlists</h1>
+<p class="subtitle">Create and organize your music collections</p>
+
+<div class="create-box">
+    <input id="playlist-name" type="text" placeholder="Enter playlist name">
+    <button onclick="createPlaylist()">+ Create Playlist</button>
+</div>
+
+<div id="playlists-container"></div>
+<p id="status"></p>
+
+<audio id="playlist-player" controls loop></audio>
+
+<script>
+let playlists = JSON.parse(localStorage.getItem("neonPlaylists")) || [];
+let activePlaylistSongs = [];
+let activePlaylistIndex = 0;
+
+function savePlaylists() {
+    localStorage.setItem("neonPlaylists", JSON.stringify(playlists));
+}
+
+function createPlaylist() {
+    const input = document.getElementById("playlist-name");
+    const name = input.value.trim();
+
+    if (!name) {
+        alert("Enter a playlist name first");
+        return;
+    }
+
+    playlists.push({
+        id: Date.now(),
+        name: name,
+        songs: []
+    });
+
+    input.value = "";
+    savePlaylists();
+    displayPlaylists();
+}
+
+function displayPlaylists() {
+    const container = document.getElementById("playlists-container");
+    container.innerHTML = "";
+
+    if (playlists.length === 0) {
+        container.textContent = "No playlists yet. Create your first one!";
+        return;
+    }
+
+    playlists.forEach(playlist => {
+        const box = document.createElement("div");
+        box.className = "playlist";
+const cover = document.createElement("img");
+cover.src = playlist.songs.length > 0
+    ? playlist.songs[0].artwork
+    : "https://placehold.co/300x300/211433/d8a4ff?text=NEON";
+
+cover.style.width = "100px";
+cover.style.height = "100px";
+cover.style.objectFit = "cover";
+cover.style.borderRadius = "15px";
+cover.style.marginBottom = "15px";
+
+box.appendChild(cover);
+        const heading = document.createElement("h2");
+        heading.textContent = playlist.name;
+const renameButton = document.createElement("button");
+renameButton.textContent = "✏️ Rename";
+
+renameButton.onclick = () => {
+    const newName = prompt("Enter a new playlist name");
+
+    if (newName && newName.trim()) {
+        playlist.name = newName.trim();
+        savePlaylists();
+        displayPlaylists();
+    }
+};
+        const count = document.createElement("p");
+        count.textContent = playlist.songs.length + " songs";
+
+        const songsArea = document.createElement("div");
+const shuffleButton = document.createElement("button");
+shuffleButton.textContent = "🔀 Shuffle";
+
+shuffleButton.onclick = () => {
+    if (playlist.songs.length === 0) {
+        alert("This playlist is empty");
+        return;
+    }
+
+    const randomIndex = Math.floor(
+        Math.random() * playlist.songs.length
+    );
+
+    const song = playlist.songs[randomIndex];
+    activePlaylistSongs = [...playlist.songs];
+activePlaylistIndex = randomIndex;
+    const player = document.getElementById("playlist-player");
+
+    player.src = song.stream;
+    player.play();
+let recentlyPlayed = JSON.parse(
+    localStorage.getItem("neonRecentlyPlayed")
+) || [];
+
+recentlyPlayed.unshift({
+    title: song.title,
+    artist: song.artist,
+    artwork: song.artwork,
+    stream: song.stream
+});
+
+recentlyPlayed = recentlyPlayed.slice(0, 20);
+
+localStorage.setItem(
+    "neonRecentlyPlayed",
+    JSON.stringify(recentlyPlayed)
+);
+    document.getElementById("status").textContent =
+        "Playing " + song.title;
+};
+        playlist.songs.forEach((song, index) => {
+            const songBox = document.createElement("div");
+            songBox.className = "song";
+           songBox.style.display = "flex";
+songBox.style.alignItems = "center";
+songBox.style.gap = "12px";
+
+const cover = document.createElement("img");
+cover.src = song.artwork || "";
+cover.style.width = "55px";
+cover.style.height = "55px";
+cover.style.objectFit = "cover";
+cover.style.borderRadius = "10px";
+
+const details = document.createElement("div");
+details.style.flex = "1";
+
+const title = document.createElement("strong");
+title.textContent = song.title;
+
+const artist = document.createElement("p");
+artist.textContent = song.artist;
+
+details.append(title, artist);
+songBox.append(cover, details);
+            const play = document.createElement("button");
+            play.textContent = "▶ Play";
+
+            play.onclick = () => {
+                activePlaylistSongs = playlist.songs;
+activePlaylistIndex = index;
+                const player = document.getElementById("playlist-player");
+                player.src = song.stream;
+                player.play();
+               let recentlyPlayed = JSON.parse(
+    localStorage.getItem("neonRecentlyPlayed")
+) || [];
+
+recentlyPlayed.unshift({
+    title: song.title,
+    artist: song.artist,
+    artwork: song.artwork,
+    stream: song.stream
+});
+
+recentlyPlayed = recentlyPlayed.slice(0, 20);
+
+localStorage.setItem(
+    "neonRecentlyPlayed",
+    JSON.stringify(recentlyPlayed)
+); 
+                document.getElementById("status").textContent =
+                    "Playing " + song.title;
+            };
+
+            const remove = document.createElement("button");
+            remove.textContent = "Remove";
+
+            remove.onclick = () => {
+                playlist.songs.splice(index, 1);
+                savePlaylists();
+                displayPlaylists();
+            };
+
+            songBox.append(play, remove);
+            songsArea.appendChild(songBox);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete Playlist";
+
+        deleteButton.onclick = () => {
+            playlists = playlists.filter(item => item.id !== playlist.id);
+            savePlaylists();
+            displayPlaylists();
+        };
+
+        box.append(heading, renameButton,shuffleButton, count, songsArea, deleteButton);
+        container.appendChild(box);
+    });
+}
+
+displayPlaylists();
+const playlistPlayer = document.getElementById("playlist-player");
+
+playlistPlayer.loop = false;
+
+playlistPlayer.addEventListener("ended", function () {
+    if (activePlaylistSongs.length === 0) return;
+
+    activePlaylistIndex =
+        (activePlaylistIndex + 1) % activePlaylistSongs.length;
+
+    const nextSong = activePlaylistSongs[activePlaylistIndex];
+
+    playlistPlayer.src = nextSong.stream;
+    playlistPlayer.play();
+
+    let recentlyPlayed = JSON.parse(
+        localStorage.getItem("neonRecentlyPlayed")
+    ) || [];
+
+    recentlyPlayed.unshift({
+        title: nextSong.title,
+        artist: nextSong.artist,
+        artwork: nextSong.artwork,
+        stream: nextSong.stream
+    });
+
+    recentlyPlayed = recentlyPlayed.slice(0, 20);
+
+    localStorage.setItem(
+        "neonRecentlyPlayed",
+        JSON.stringify(recentlyPlayed)
+    );
+
+    document.getElementById("status").textContent =
+        "Playing " + nextSong.title;
+});
+</script>
+
+</body>
+</html>

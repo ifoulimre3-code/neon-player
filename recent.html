@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON PLAYER | Recently Played</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: radial-gradient(circle at top, #30104d, #090611 65%);
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 25px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+    gap: 10px;
+}
+
+.logo {
+    color: #d8a4ff;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+a {
+    color: white;
+    text-decoration: none;
+    background: #28143b;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+h1 {
+    color: #e9c8ff;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #aa98c0;
+    margin-bottom: 25px;
+}
+
+.song {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #211433;
+    border: 1px solid #51316c;
+    padding: 12px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+}
+
+.song img {
+    width: 55px;
+    height: 55px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.details {
+    flex: 1;
+}
+
+.details p {
+    color: #aa98c0;
+    margin-top: 5px;
+}
+
+button {
+    background: linear-gradient(145deg,#d8a4ff,#9333ea);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+#player {
+    width: 100%;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">NEON PLAYER</div>
+    <a href="index.html">← Back</a>
+</header>
+
+<h1>Recently Played</h1>
+<p class="subtitle">Your latest 20 songs</p>
+
+<div id="history"></div>
+
+<audio id="player" controls></audio>
+
+<script>
+const history = document.getElementById("history");
+const clearButton = document.createElement("button");
+clearButton.textContent = "🗑 Clear All History";
+
+clearButton.onclick = () => {
+    if (confirm("Clear all recently played songs?")) {
+        localStorage.removeItem("neonRecentlyPlayed");
+        history.innerHTML = "";
+        history.textContent = "No recently played songs yet.";
+    }
+};
+
+history.parentElement.insertBefore(clearButton, history);
+const songs = JSON.parse(
+    localStorage.getItem("neonRecentlyPlayed")
+) || [];
+
+if (songs.length === 0) {
+    history.textContent = "No recently played songs yet.";
+}
+
+songs.forEach(song => {
+    const box = document.createElement("div");
+    box.className = "song";
+
+    const cover = document.createElement("img");
+    cover.src = song.artwork || "";
+
+    const details = document.createElement("div");
+    details.className = "details";
+
+    const title = document.createElement("strong");
+    title.textContent = song.title;
+
+    const artist = document.createElement("p");
+    artist.textContent = song.artist;
+
+    details.append(title, artist);
+
+    const play = document.createElement("button");
+    play.textContent = "▶ Play";
+
+    
+    play.onclick = () => {
+    const player = document.getElementById("player");
+
+    if (song.type === "local") {
+        const request = indexedDB.open("NeonPlayerDB", 1);
+
+        request.onsuccess = () => {
+            const db = request.result;
+
+            const getSong = db.transaction(
+                "localSongs",
+                "readonly"
+            ).objectStore("localSongs").get(song.id);
+
+            getSong.onsuccess = () => {
+                if (!getSong.result) {
+                    alert("Music file not found. Upload it again.");
+                    return;
+                }
+
+                player.src = URL.createObjectURL(getSong.result.file);
+                player.play();
+            };
+        };
+    } else {
+        player.src = song.stream;
+        player.play();
+    }
+};
+const remove = document.createElement("button");
+remove.textContent = "✖ Remove";
+
+remove.onclick = () => {
+    const songIndex = songs.indexOf(song);
+
+    const updatedSongs = songs.filter(
+        (item, index) => index !== songIndex
+    );
+
+    localStorage.setItem(
+        "neonRecentlyPlayed",
+        JSON.stringify(updatedSongs)
+    );
+
+    box.remove();
+
+    if (updatedSongs.length === 0) {
+        history.textContent = "No recently played songs yet.";
+    }
+};
+    box.append(cover, details, play, remove);
+    history.appendChild(box);
+});
+</script>
+
+</body>
+</html>

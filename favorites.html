@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON PLAYER | Favorites</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    padding: 30px;
+    background: radial-gradient(circle at top, #30104d, #090611 65%);
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 45px;
+}
+
+.logo {
+    color: #d8a4ff;
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    background: #28143b;
+    padding: 12px 18px;
+    border-radius: 12px;
+}
+
+h1 {
+    color: #e9c8ff;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #aa98c0;
+    margin-bottom: 30px;
+}
+
+#favorites-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 22px;
+}
+
+.music-card {
+    background: linear-gradient(145deg, #211433, #100b1c);
+    border: 1px solid #51316c;
+    border-radius: 20px;
+    padding: 16px;
+    transition: 0.3s ease;
+}
+
+.music-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 0 25px #a855f755;
+}
+
+.cover {
+    width: 100%;
+    height: 175px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #9333ea, #1e1035);
+}
+
+.cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.music-card h3 {
+    margin-top: 13px;
+    overflow-wrap: anywhere;
+}
+
+.music-card p {
+    color: #aa98c0;
+    margin-top: 7px;
+}
+
+.music-card button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid #d8a4ff;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #d8a4ff, #9333ea, #581c87);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #4c1d75, 0 8px 18px #a855f766;
+    transition: 0.25s ease;
+}
+
+.music-card button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 #4c1d75, 0 12px 25px #c084fcaa;
+}
+
+#status {
+    color: #d8a4ff;
+    margin: 20px 0;
+}
+
+audio {
+    width: 100%;
+    margin-top: 25px;
+}
+
+@media(max-width: 500px) {
+    body {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">NEON PLAYER</div>
+    <a href="index.html">← Back to Music</a>
+</header>
+
+<h1>♡ Your Favorites</h1>
+<p class="subtitle">All the songs you have saved</p>
+
+<div id="favorites-list"></div>
+
+<p id="status"></p>
+
+<audio id="player" controls></audio>
+
+<script>
+const list = document.getElementById("favorites-list");
+const player = document.getElementById("player");
+const statusText = document.getElementById("status");
+
+function loadFavorites() {
+    const favorites =
+        JSON.parse(localStorage.getItem("neonFavorites")) || [];
+
+    list.innerHTML = "";
+
+    if (favorites.length === 0) {
+        statusText.textContent = "No favorite songs yet. Go save some music!";
+        return;
+    }
+
+    statusText.textContent = "";
+
+    favorites.forEach(song => {
+        const card = document.createElement("div");
+        card.className = "music-card";
+
+        const cover = document.createElement("div");
+        cover.className = "cover";
+
+        if (song.artwork) {
+            const img = document.createElement("img");
+            img.src = song.artwork;
+            cover.appendChild(img);
+        } else {
+            cover.textContent = "♫";
+        }
+
+        const title = document.createElement("h3");
+        title.textContent = song.title;
+
+        const artist = document.createElement("p");
+        artist.textContent = song.artist;
+
+        const play = document.createElement("button");
+        play.textContent = "▶ Play";
+
+        play.addEventListener("click", () => {
+            if (!song.stream) {
+                statusText.textContent = "This song has no saved stream link";
+                return;
+            }
+
+            player.src = song.stream;
+            player.play();
+            statusText.textContent = "Playing: " + song.title;
+        });
+
+        const remove = document.createElement("button");
+        remove.textContent = "♥ Remove";
+
+        remove.addEventListener("click", () => {
+            const updated = favorites.filter(item => item.id !== song.id);
+            localStorage.setItem("neonFavorites", JSON.stringify(updated));
+            loadFavorites();
+        });
+
+        card.append(cover, title, artist, play, remove);
+        list.appendChild(card);
+    });
+}
+
+loadFavorites();
+</script>
+
+</body>
+</html>
