@@ -4,6 +4,7 @@
   "description": "Your personal neon music player",
   "start_url": "./index.html",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#10091c",
   "theme_color": "#8b2be2",
   "icons": [
